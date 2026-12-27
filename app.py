@@ -26,6 +26,7 @@ from model import DAY, MSUN, RSUN, YEAR, Units, load_options, number, positive, 
 from planner import Planner
 from plots import Plot
 from reference import DOCS_URL, PHANTOM_URL, STUDIO_URL, open_reference
+from splash_page import SplashPage
 from widgets import apply_style, button, column, combo, edit, form, label, panel, row, scroll, spin
 from workflow import Workflow
 
@@ -542,7 +543,7 @@ class Window(QMainWindow):
         bar = row(logo, None)
         bar.setContentsMargins(18, 9, 18, 9)
         self.nav = QButtonGroup(self)
-        for index, name in enumerate(["模拟流程", "输出计划", "分析工作台", "文件查看"]):
+        for index, name in enumerate(["模拟流程", "输出计划", "分析工作台", "文件查看", "SPLASH"]):
             tab = button(name, role="nav")
             tab.setCheckable(True)
             self.nav.addButton(tab, index)
@@ -574,7 +575,8 @@ class Window(QMainWindow):
         self.planner = Planner(self)
         self.workflow = Workflow(self)
         self.case_files = CaseFiles(self)
-        for pane in (self.workflow, self.planner, self.analysis, self.case_files):
+        self.splash_page = SplashPage(self)
+        for pane in (self.workflow, self.planner, self.analysis, self.case_files, self.splash_page):
             self.pages.addWidget(pane)
         self.nav.idClicked.connect(self.pages.setCurrentIndex)
         self.split.addWidget(self.pages)
@@ -786,7 +788,7 @@ class Window(QMainWindow):
             self.log(message)
         if self.settings:
             self.settings.setValue("directory", str(self.directory))
-        for pane in (self.analysis, self.planner, self.workflow, self.case_files):
+        for pane in (self.analysis, self.planner, self.workflow, self.case_files, self.splash_page):
             pane.setEnabled(True)
             try:
                 pane.load(self.directory, headers)
@@ -903,6 +905,7 @@ class Window(QMainWindow):
         elif not (self.workflow.discard_ok() and self.planner.discard_ok() and self.case_files.discard_ok()):
             event.ignore()
         else:
+            self.splash_page.close_probe()
             event.accept()
 
 

@@ -10,6 +10,15 @@ STYLE = """
 QWidget { font-size: 13px; color: #24374a; }
 QMainWindow, QStackedWidget#pages, QDialog { background: #eef2f6; }
 QFrame#panel, QWidget#paper { background: white; border-radius: 10px; }
+QToolButton#splashSection { text-align: left; font-size: 13px; font-weight: 600;
+    padding: 7px 5px; border: none; border-radius: 5px; background: #f0f5f8; color: #25455b; }
+QToolButton#splashSection:checked, QToolButton#splashSection:hover { background: #e0f2f0; color: #006761; }
+QWidget#splash QScrollArea > QWidget > QWidget { background: white; }
+QWidget#splash QListWidget { border: 1px solid #d6dfe6; border-radius: 5px; }
+QWidget#splash QListWidget::item { padding: 4px 6px; }
+QPushButton#splashColumn { padding: 2px; color: #00746e; border: none; }
+QPushButton#splashColumn:hover { background: #e7f6f4; }
+QLabel#splashPreview { background: #f8fafc; color: #446378; border-radius: 6px; }
 QFrame#header { background: #152839; }
 QPushButton#brand { color: #f5fbff; font-size: 18px; font-weight: 700;
     background: transparent; border: none; padding: 0 12px 0 0; }

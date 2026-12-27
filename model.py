@@ -236,7 +236,7 @@ def plan_for_count(start, duration, total, target_full, nout=-1):
     return schedule(start, start + duration, duration / (total * max(1, nout)), every, nout)
 
 
-def dump_info(path):
+def dump_info(path, *, particle_layout=False):
     """Read tagged Fortran records and skip payloads. No particle arrays are loaded."""
     with path.open("rb") as fp:
         prefix = fp.read(4)
@@ -292,19 +292,35 @@ def dump_info(path):
         if not 1 <= ranks <= blocks <= 10**6 or blocks % ranks:
             raise ValueError("数据块数异常")
         fields = set()
+        hydro_blocks = []
         for _ in range(ranks):
+            descriptors_start = fp.tell()
             descriptors = [struct.unpack(endian + "q8i", record(40)) for _ in range(blocks // ranks)]
             for index, (length, *counts) in enumerate(descriptors):
                 if length < 0 or min(counts) < 0 or sum(counts) > 100000:
                     raise ValueError("粒子数组长度异常")
+                groups = []
+                starts = []
                 for dtype, count in zip(dtypes, counts):
+                    if particle_layout and index == 0:
+                        starts.append(fp.tell())
+                        groups.append([])
                     for _ in range(count):
+                        offset = fp.tell()
                         name = record(16).decode("ascii").strip()
                         if index == 0:
                             fields.add(name)
                         record(length * struct.calcsize(endian + dtype), skip=True)
+                        if particle_layout and index == 0:
+                            groups[-1].append((name, offset, fp.tell()))
+                if particle_layout and index == 0:
+                    hydro_blocks.append((descriptors_start, length, counts, starts, groups))
         header["fields"] = sorted(fields)
         header["time"] = number(header["time"])
+        if particle_layout:
+            header["hydro_blocks"] = hydro_blocks
+            header["endian"] = endian
+            header["dtypes"] = dtypes
         return header
 
 
